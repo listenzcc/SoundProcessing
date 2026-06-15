@@ -30,102 +30,6 @@ WINNAME = 'Realtime waveform'
 # Function and class
 
 
-def plot_ld_audacity(ld):
-    h = 600
-    w = 1200
-
-    img = np.zeros((h, w, 3), dtype=np.uint8)
-
-    center1 = h // 4
-    center2 = 3 * h // 4
-
-    scale = h * 0.2
-
-    left = ld[:, 0]
-
-    if ld.shape[1] > 1:
-        right = ld[:, 1]
-    else:
-        right = left
-
-    def draw_channel(signal, center, color):
-
-        samples_per_pixel = max(
-            1,
-            len(signal) // w
-        )
-
-        for x in range(w):
-
-            start = x * samples_per_pixel
-
-            end = min(
-                start + samples_per_pixel,
-                len(signal)
-            )
-
-            if start >= len(signal):
-                break
-
-            chunk = signal[start:end]
-
-            mn = np.min(chunk)
-            mx = np.max(chunk)
-
-            y1 = int(
-                center - mx * scale
-            )
-
-            y2 = int(
-                center - mn * scale
-            )
-
-            cv2.line(
-                img,
-                (x, y1),
-                (x, y2),
-                color,
-                1
-            )
-
-        cv2.line(
-            img,
-            (0, center),
-            (w, center),
-            (40, 40, 40),
-            1
-        )
-
-    draw_channel(
-        left,
-        center1,
-        (0, 255, 0)
-    )
-
-    draw_channel(
-        right,
-        center2,
-        (255, 255, 0)
-    )
-
-    cv2.putText(
-        img,
-        f"{len(ld)/SAMPLERATE:.2f}s",
-        (20, 40),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        1,
-        (255, 255, 255),
-        2
-    )
-
-    cv2.imshow(
-        WINNAME,
-        img
-    )
-
-    cv2.waitKey(10)
-
-
 def plot_ld(ld):
     # Display ld with cv2.imshow
     h = 600
@@ -208,8 +112,7 @@ def plotting_loop(collector: Collector):
 
         ld = np.concatenate(d)
 
-        # plot_ld(ld)
-        plot_ld_audacity(ld)
+        plot_ld(ld)
 
         visible = cv2.getWindowProperty(WINNAME, cv2.WND_PROP_VISIBLE)
 
