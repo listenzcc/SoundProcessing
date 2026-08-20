@@ -34,6 +34,7 @@ class Collector(object):
 
     def __init__(self):
         loopbacks = sc.all_microphones(include_loopback=True)
+        logger.info(f'{loopbacks=}')
         mic = loopbacks[0]
         self.mic = mic
         self.lock = RLock()
@@ -57,7 +58,9 @@ class Collector(object):
             logger.info('Start collecting...')
             self.running = True
             while self.running:
+                # d shape is (numframes, 2)
                 d = rec.record(numframes=NUMFRAMES)
+                print(d.shape)
                 with self.lock:
                     self.buffer.append(d)
 
